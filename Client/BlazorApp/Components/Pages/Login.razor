@@ -1,0 +1,54 @@
+@page "/login"
+@inject AuthenticationStateProvider AuthProvider
+@inject NavigationManager Nav
+
+<PageTitle>Log in</PageTitle>
+
+<AuthorizeView>
+    <NotAuthorized>
+        <h3>Log in</h3>
+        <div>
+            <label>User name:</label>
+            <input type="text" @bind="userName" />
+        </div>
+        <div>
+            <label>Password:</label>
+            <input type="password" @bind="password" />
+        </div>
+        <button @onclick="LoginAsync">Log in</button>
+
+        @if (!string.IsNullOrEmpty(errorLabel))
+        {
+            <p style="color: red">@errorLabel</p>
+        }
+    </NotAuthorized>
+    <Authorized>
+        <h3>Hello, @context.User.Identity?.Name</h3>
+        <button @onclick="LogoutAsync">Log out</button>
+    </Authorized>
+</AuthorizeView>
+
+@code {
+    private string userName = "";
+    private string password = "";
+    private string? errorLabel;
+
+    private async Task LoginAsync()
+    {
+        errorLabel = null;
+        try
+        {
+            await ((SimpleAuthProvider)AuthProvider).LoginAsync(userName, password);
+            Nav.NavigateTo("/");
+        }
+        catch (Exception e)
+        {
+            errorLabel = e.Message;
+        }
+    }
+
+    private async Task LogoutAsync()
+    {
+        await ((SimpleAuthProvider)AuthProvider).LogoutAsync();
+    }
+}

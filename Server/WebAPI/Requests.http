@@ -1,0 +1,118 @@
+@host = http://localhost:5299
+
+### Get all users
+GET {{host}}/users
+
+### Filter users by name
+GET {{host}}/users?userNameContains=al
+
+### Get one user
+GET {{host}}/users/1
+
+### Create user
+POST {{host}}/users
+Content-Type: application/json
+
+{
+  "userName": "dave",
+  "password": "secret"
+}
+
+### Create user with a taken name (expect 400)
+POST {{host}}/users
+Content-Type: application/json
+
+{
+  "userName": "alice",
+  "password": "secret"
+}
+
+### Update user
+PUT {{host}}/users/4
+Content-Type: application/json
+
+{
+  "userName": "alex2",
+  "password": "newpass"
+}
+
+### Get all posts
+GET {{host}}/posts
+
+### Filter posts
+GET {{host}}/posts?titleContains=c%23&userId=3
+
+### Get post with author and comments
+GET {{host}}/posts/1?includeAuthor=true&includeComments=true
+
+### Create post
+POST {{host}}/posts
+Content-Type: application/json
+
+{
+  "title": "My first post",
+  "body": "Hello from the API",
+  "userId": 4
+}
+
+### Create post for a user that does not exist (expect 400)
+POST {{host}}/posts
+Content-Type: application/json
+
+{
+  "title": "Bad post",
+  "body": "No such user",
+  "userId": 999
+}
+
+### Update post
+PUT {{host}}/posts/1
+Content-Type: application/json
+
+{
+  "title": "Welcome (edited)",
+  "body": "Edited body"
+}
+
+### Comments on a post
+GET {{host}}/posts/1/comments
+
+### Create comment
+POST {{host}}/comments
+Content-Type: application/json
+
+{
+  "body": "Nice post!",
+  "userId": 4,
+  "postId": 1
+}
+
+### Filter comments
+GET {{host}}/comments?userId=4
+
+### Delete comment
+DELETE {{host}}/comments/1
+
+### Delete post
+DELETE {{host}}/posts/3
+
+### Missing user (expect 404)
+GET {{host}}/users/999
+
+### Login (expect 200 and a UserDto)
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "userName": "alice",
+  "password": "password1"
+}
+
+### Login with wrong password (expect 401)
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "userName": "alice",
+  "password": "nope"
+}

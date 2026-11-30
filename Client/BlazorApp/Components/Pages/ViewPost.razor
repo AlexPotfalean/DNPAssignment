@@ -1,0 +1,140 @@
+@page "/posts/{Id:int}"
+@inject IPostService PostService
+@inject IUserService UserService
+@inject ICommentService CommentService
+@inject NavigationManager Nav
+
+<PageTitle>Post</PageTitle>
+
+@if (error != null && post == null)
+{
+    <p style="color: red">@error</p>
+}
+else if (post == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <h3>@post.Title</h3>
+    <p><i>by @(post.Author?.UserName ?? "unknown")</i></p>
+    <p>@post.Body</p>
+
+    @if (currentUserId == post.UserId)
+    {
+        <button @onclick="DeletePostAsync">Delete post</button>
+    }
+
+    <h4>Comments</h4>
+    @if (post.Comments.Count == 0)
+    {
+        <p>No comments yet.</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (CommentDto comment in post.Comments)
+            {
+                <li>
+                    <b>@(userNames.TryGetValue(comment.UserId, out string? name) ? name : "unknown")</b>:
+                    @comment.Body
+                </li>
+            }
+        </ul>
+    }
+
+    <AuthorizeView>
+        <Authorized>
+            <h4>Add comment</h4>
+            <textarea rows="3" cols="50" @bind="newComment"></textarea>
+            <br />
+            <button @onclick="AddCommentAsync">Add comment</button>
+        </Authorized>
+        <NotAuthorized>
+            <p><a href="login">Log in</a> to write a comment.</p>
+        </NotAuthorized>
+    </AuthorizeView>
+
+    @if (!string.IsNullOrEmpty(error))
+    {
+        <p style="color: red">@error</p>
+    }
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    [CascadingParameter] public Task<AuthenticationState> State { get; set; } = null!;
+
+    private PostDto? post;
+    private Dictionary<int, string> userNames = new();
+    private int? currentUserId;
+    private string newComment = "";
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        AuthenticationState auth = await State;
+        currentUserId = auth.User.GetUserId();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            post = await PostService.GetPostAsync(Id, includeAuthor: true, includeComments: true);
+            List<UserDto> users = await UserService.GetUsersAsync();
+            userNames = users.ToDictionary(u => u.Id, u => u.UserName);
+        }
+        catch (Exception e)
+        {
+            error = e.Message;
+        }
+    }
+
+    private async Task AddCommentAsync()
+    {
+        error = null;
+
+        if (string.IsNullOrWhiteSpace(newComment))
+        {
+            error = "Write something first.";
+            return;
+        }
+
+        if (currentUserId is null)
+        {
+            error = "You must be logged in.";
+            return;
+        }
+
+        try
+        {
+            await CommentService.AddCommentAsync(new CreateCommentDto
+            {
+                Body = newComment,
+                UserId = currentUserId.Value,
+                PostId = Id
+            });
+            newComment = "";
+            await LoadAsync();
+        }
+        catch (Exception e)
+        {
+            error = e.Message;
+        }
+    }
+
+    private async Task DeletePostAsync()
+    {
+        try
+        {
+            await PostService.DeletePostAsync(Id);
+            Nav.NavigateTo("posts");
+        }
+        catch (Exception e)
+        {
+            error = e.Message;
+        }
+    }
+}

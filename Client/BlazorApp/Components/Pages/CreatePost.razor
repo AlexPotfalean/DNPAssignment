@@ -1,0 +1,72 @@
+@page "/posts/create"
+@inject IPostService PostService
+@inject NavigationManager Nav
+
+<PageTitle>Create post</PageTitle>
+
+<AuthorizeView>
+    <Authorized>
+        <h3>Create post</h3>
+
+        <div>
+            <label>Title:</label>
+            <input @bind="title" />
+        </div>
+        <div>
+            <label>Body:</label>
+            <textarea rows="5" cols="50" @bind="body"></textarea>
+        </div>
+        <button @onclick="CreateAsync">Create</button>
+
+        @if (!string.IsNullOrEmpty(error))
+        {
+            <p style="color: red">@error</p>
+        }
+    </Authorized>
+    <NotAuthorized>
+        <h3>You need to log in to create a post.</h3>
+        <a href="login">Go to the login page</a>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    [CascadingParameter] public Task<AuthenticationState> State { get; set; } = null!;
+
+    private string title = "";
+    private string body = "";
+    private string? error;
+
+    private async Task CreateAsync()
+    {
+        error = null;
+
+        if (string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(body))
+        {
+            error = "Title and body are required.";
+            return;
+        }
+
+        AuthenticationState auth = await State;
+        int? userId = auth.User.GetUserId();
+        if (userId is null)
+        {
+            error = "You must be logged in.";
+            return;
+        }
+
+        try
+        {
+            PostDto created = await PostService.AddPostAsync(new CreatePostDto
+            {
+                Title = title,
+                Body = body,
+                UserId = userId.Value
+            });
+            Nav.NavigateTo($"posts/{created.Id}");
+        }
+        catch (Exception e)
+        {
+            error = e.Message;
+        }
+    }
+}

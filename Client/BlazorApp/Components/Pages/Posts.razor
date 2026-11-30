@@ -1,0 +1,54 @@
+@page "/posts"
+@inject IPostService PostService
+@inject IUserService UserService
+@inject NavigationManager Nav
+
+<PageTitle>Posts</PageTitle>
+<h3>Posts</h3>
+
+<button @onclick='() => Nav.NavigateTo("posts/create")'>New post</button>
+
+@if (error != null)
+{
+    <p style="color: red">@error</p>
+}
+else if (posts == null)
+{
+    <p>Loading...</p>
+}
+else if (posts.Count == 0)
+{
+    <p>No posts yet.</p>
+}
+else
+{
+    <ul>
+        @foreach (PostDto post in posts)
+        {
+            <li>
+                <a href="posts/@post.Id">@post.Title</a>
+                by @(userNames.TryGetValue(post.UserId, out string? name) ? name : "unknown")
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private List<PostDto>? posts;
+    private Dictionary<int, string> userNames = new();
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            posts = await PostService.GetPostsAsync();
+            List<UserDto> users = await UserService.GetUsersAsync();
+            userNames = users.ToDictionary(u => u.Id, u => u.UserName);
+        }
+        catch (Exception e)
+        {
+            error = e.Message;
+        }
+    }
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "Id": 1,
+    "Body": "Thanks for having me!",
+    "UserId": 2,
+    "PostId": 1
+  },
+  {
+    "Id": 2,
+    "Body": "I like C#.",
+    "UserId": 1,
+    "PostId": 2
+  },
+  {
+    "Id": 3,
+    "Body": "Use LINQ more.",
+    "UserId": 3,
+    "PostId": 3
+  }
+]

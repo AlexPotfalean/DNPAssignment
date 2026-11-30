@@ -1,0 +1,56 @@
+@page "/users/create"
+@inject IUserService UserService
+
+<PageTitle>Create user</PageTitle>
+<h3>Create user</h3>
+
+<div>
+    <label>User name:</label>
+    <input @bind="userName" />
+</div>
+<div>
+    <label>Password:</label>
+    <input type="password" @bind="password" />
+</div>
+<button @onclick="CreateAsync">Create</button>
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <p style="color: green">@message</p>
+}
+@if (!string.IsNullOrEmpty(error))
+{
+    <p style="color: red">@error</p>
+}
+
+@code {
+    private string userName = "";
+    private string password = "";
+    private string? message;
+    private string? error;
+
+    private async Task CreateAsync()
+    {
+        message = null;
+        error = null;
+
+        if (string.IsNullOrWhiteSpace(userName) || string.IsNullOrWhiteSpace(password))
+        {
+            error = "User name and password are required.";
+            return;
+        }
+
+        try
+        {
+            UserDto created = await UserService.AddUserAsync(
+                new CreateUserDto { UserName = userName, Password = password });
+            message = $"User '{created.UserName}' created with id {created.Id}.";
+            userName = "";
+            password = "";
+        }
+        catch (Exception e)
+        {
+            error = e.Message;
+        }
+    }
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "Id": 1,
+    "Title": "Welcome",
+    "Body": "Welcome to the forum!",
+    "UserId": 1
+  },
+  {
+    "Id": 2,
+    "Title": "Favorite language?",
+    "Body": "What is your favorite programming language?",
+    "UserId": 2
+  },
+  {
+    "Id": 3,
+    "Title": "C# tips",
+    "Body": "Share your best C# tips here.",
+    "UserId": 3
+  },
+  {
+    "Id": 4,
+    "Title": "yuh",
+    "Body": "yuhx2",
+    "UserId": 1
+  },
+  {
+    "Id": 5,
+    "Title": "yah",
+    "Body": "yuh",
+    "UserId": 1
+  }
+]
