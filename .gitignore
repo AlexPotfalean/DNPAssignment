@@ -5,3 +5,5 @@ riderModule.iml
 /_ReSharper.Caches/
 # SQLite database
 Server/EfcRepositories/app.db*
+
+.DS_Store
